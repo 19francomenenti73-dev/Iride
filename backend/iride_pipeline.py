@@ -58,7 +58,7 @@ TRACK_MAX_DISTANCE_KM = 100.0
 TRACK_MAX_SPEED_KMH = 140.0
 TRACK_HISTORY_SIZE = 24
 TRACK_SAME_SCAN_KM = 8.0
-TRACK_MAX_PREDICTION_ERROR_KM = 90.0
+TRACK_MAX_PREDICTION_ERROR_KM = 25.0
 TRACK_COST_REJECT = 1_000_000.0
 UA = "IRIDE-open-radar/3.0"
 
@@ -423,7 +423,10 @@ def detect(radar, grid, inverse, origin):
             continue
         yy, xx = np.where(component)
         values = radar[sl][yy, xx]
+        core = values >= 35.0
         weights = np.maximum(values - THRESHOLD + 1, 1)
+        if np.count_nonzero(core) >= 4:
+            weights = np.where(core, np.maximum(values - 35.0 + 1, 1), 0.0)
         cx = xs.start + float(np.average(xx, weights=weights))
         cy = ys.start + float(np.average(yy, weights=weights))
         gx = ox + (cx + 0.5) * grid["xscale_m"]
@@ -622,7 +625,7 @@ def track_cells(cells, timestamp, history):
                     TRACK_SAME_SCAN_KM if age == 0
                     else min(
                         TRACK_MAX_DISTANCE_KM,
-                        max(20.0, age * TRACK_MAX_SPEED_KMH / 60.0)
+                        max(5.0, age * TRACK_MAX_SPEED_KMH / 60.0)
                     )
                 )
             except Exception:
@@ -659,6 +662,16 @@ def track_cells(cells, timestamp, history):
                         pass
                 costs[ti, ci] = cost
 
+        # Reject near-tied associations rather than inventing motion.
+        eligible = costs < TRACK_COST_REJECT
+        for ti in range(track_count):
+            candidates = np.sort(costs[ti, eligible[ti]])
+            if len(candidates) > 1 and candidates[1] - candidates[0] < 5.0:
+                costs[ti, :] = TRACK_COST_REJECT
+        for ci in range(cell_count):
+            candidates = np.sort(costs[eligible[:, ci], ci])
+            if len(candidates) > 1 and candidates[1] - candidates[0] < 5.0:
+                costs[:, ci] = TRACK_COST_REJECT
         row_indices, col_indices = linear_sum_assignment(costs)
         for ti, ci in zip(row_indices, col_indices):
             if costs[ti, ci] < TRACK_COST_REJECT:
