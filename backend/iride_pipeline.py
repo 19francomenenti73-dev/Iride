@@ -33,6 +33,11 @@ HIST = DATA / "iride_history.json"
 S3 = "https://s3.waw3-1.cloudferro.com"
 BUCKET = "openradar-24h"
 PREFIX = "OPERA/COMP"
+OPERA_ARCHIVES = (
+    (S3, BUCKET, "CloudFerro openradar-24h"),
+    ("https://object-store.os-api.cci1.ecmwf.int",
+     "openradar-24h-backup", "ECMWF openradar-24h-backup"),
+)
 
 TIMEOUT = 45
 MAX_BYTES = 250_000_000
@@ -983,31 +988,43 @@ def generate_radar_overlay(radar, grid, origin):
 
 
 def main():
+    global S3, BUCKET
     started = now()
     source_path = None
     try:
         source_id = "OPERA"
         try:
-            key, size = latest()
-            key_time = parse_product_time(key)
-            age = (now() - key_time).total_seconds() / 60
-            if not -5 <= age <= 90:
-                raise RuntimeError(f"Prodotto OPERA obsoleto: {age:.1f} minuti")
-            source_path, source_url = fetch(key, size)
-            radar, grid, inverse, origin, decoded_time = decode(source_path)
-            if decoded_time and abs((decoded_time-key_time).total_seconds()) > 120:
-                raise RuntimeError("Timestamp ODIM e archivio non coerenti")
-            product_time = decoded_time or key_time
-            source = {
-                "provider": "EUMETNET OPERA",
-                "archive": "CloudFerro openradar-24h",
-                "url": source_url,
-                "object_key": key,
-                "product": "OPERA DBZH composite",
-                "license": "CC BY 4.0",
-                "license_url": "https://creativecommons.org/licenses/by/4.0/",
-                "attribution": "EUMETNET OPERA · CC BY 4.0 · elaborazione I.R.I.D.E."
-            }
+            errors = []
+            for endpoint, bucket, archive_name in OPERA_ARCHIVES:
+                S3, BUCKET = endpoint, bucket
+                list_day.cache_clear()
+                try:
+                    key, size = latest()
+                    key_time = parse_product_time(key)
+                    age = (now() - key_time).total_seconds() / 60
+                    if not -5 <= age <= 90:
+                        raise RuntimeError(f"Prodotto OPERA obsoleto: {age:.1f} minuti")
+                    source_path, source_url = fetch(key, size)
+                    radar, grid, inverse, origin, decoded_time = decode(source_path)
+                    if decoded_time and abs((decoded_time-key_time).total_seconds()) > 120:
+                        raise RuntimeError("Timestamp ODIM e archivio non coerenti")
+                    product_time = decoded_time or key_time
+                    source = {
+                        "provider": "EUMETNET OPERA",
+                        "archive": archive_name,
+                        "url": source_url,
+                        "object_key": key,
+                        "product": "OPERA DBZH composite",
+                        "license": "CC BY 4.0",
+                        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                        "attribution": "EUMETNET OPERA · CC BY 4.0 · elaborazione I.R.I.D.E."
+                    }
+                    break
+                except Exception as exc:
+                    errors.append(f"{archive_name}: {exc}")
+                    print(errors[-1], file=sys.stderr)
+            else:
+                raise RuntimeError("; ".join(errors))
         except Exception as opera_error:
             print(
                 f"OPERA non disponibile: {opera_error}; provo Radar-DPC",
