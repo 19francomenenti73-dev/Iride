@@ -1,1 +1,1 @@
-{"schema_version":2,"tracks":{},"source_id":"DPC_VMI"}
+{"schema_version":2,"tracks":{"IRIDE-20261130T0745-000":{"observations":[{"timestamp":"2026-11-30T07:45:00Z","lat":43.7035,"lon":9.1814,"max_dbz":25.5}]},"IRIDE-20261130T0745-001":{"observations":[{"timestamp":"2026-11-30T07:45:00Z","lat":43.6413,"lon":9.0916,"max_dbz":25.5}]}},"source_id":"DPC_VMI"}
