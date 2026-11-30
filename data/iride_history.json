@@ -1,1 +1,1 @@
-{"schema_version":2,"tracks":{},"source_id":"DPC_VMI"}
+{"schema_version":2,"tracks":{"IRIDE-20261130T0450-000":{"observations":[{"timestamp":"2026-11-30T04:50:00Z","lat":43.8376,"lon":8.5484,"max_dbz":27.5}]},"IRIDE-20261130T0450-001":{"observations":[{"timestamp":"2026-11-30T04:50:00Z","lat":43.8632,"lon":8.7892,"max_dbz":27.5}]},"IRIDE-20261130T0450-002":{"observations":[{"timestamp":"2026-11-30T04:50:00Z","lat":44.0451,"lon":8.731,"max_dbz":27.0}]}},"source_id":"DPC_VMI"}
