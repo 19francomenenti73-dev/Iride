@@ -223,10 +223,28 @@ def cell_volume(cell, layers, grid):
     if not np.any(cube >= 96):
         return None
 
+    inverse = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
     # Il pavimento e' il massimo dei CAPPI,
     # non il prodotto VMI.
     floor = cube.max(axis=0)
     return {
+        "grid_georeference": {
+            "crs_wkt": crs.to_wkt(),
+            "affine": list(tr)[:6],
+            "source_window": [x0, y0, size, size],
+            "bin_edges_pixels": [i * size // SIDE for i in range(SIDE + 1)],
+            "pixel_convention": "outer edges",
+            "vertical_reference": "CAPPI nominal altitude; datum not verified",
+            "corners_lonlat": [
+                [
+                    list(inverse.transform(
+                        *(tr * (x0 + i * size // SIDE, y0 + j * size // SIDE))
+                    ))
+                    for i in range(SIDE + 1)
+                ]
+                for j in range(SIDE + 1)
+            ],
+        },
         "side": SIDE,
         "width_km": round(size * tr.a / 1000, 3),
         "altitudes_m": list(
