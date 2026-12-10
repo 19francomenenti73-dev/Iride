@@ -30,11 +30,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 HIST = DATA / "iride_history.json"
 
-S3 = "https://s3.waw3-1.cloudferro.com"
+S3 = "https://s3.r1.cloud.eumetsat.int"
 BUCKET = "openradar-24h"
 PREFIX = "OPERA/COMP"
 OPERA_ARCHIVES = (
-    (S3, BUCKET, "CloudFerro openradar-24h"),
+    (S3, BUCKET, "EUMETSAT openradar-24h"),
     ("https://object-store.os-api.cci1.ecmwf.int",
      "openradar-24h-backup", "ECMWF openradar-24h-backup"),
 )
