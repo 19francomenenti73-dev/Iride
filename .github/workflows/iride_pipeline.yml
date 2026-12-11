@@ -121,24 +121,31 @@ jobs:
               )
 
           cells = data["cells"]
-          assert 0 <= len(cells) <= 40
+          assert 0 <= len(cells) <= 48
           assert data["cell_count"] == len(cells)
           assert status["cell_count"] == len(cells)
 
           assert (
               data["processing"]["maximum_detected_cells"]
-              == 40
+              == 48
           )
           assert (
               data["processing"]["maximum_3d_cells"]
-              == 30
+              == 48
           )
 
           track_ids = set()
           count_3d = 0
           count_vectors = 0
 
-          for cell in cells:
+          def regional(cell):
+              points = [[cell['lat'], cell['lon']]] + cell['perimeter']
+              return (min(p[0] for p in points) <= 43.3 and max(p[0] for p in points) >= 40.5
+                      and min(p[1] for p in points) <= 15 and max(p[1] for p in points) >= 10.5)
+
+          assert all(regional(c) for c in cells[40:])
+          for index, cell in enumerate(cells):
+              assert cell['3d_available'] == (index < 30 or regional(cell))
               assert math.isfinite(float(cell["lat"]))
               assert math.isfinite(float(cell["lon"]))
               assert cell["max_dbz"] >= 25
@@ -206,7 +213,8 @@ jobs:
                           assert all(math.isfinite(float(v)) for v in point)
                   assert real[1] == future[0]
 
-          assert count_3d == min(len(cells), 30)
+          assert count_3d == sum(i < 30 or regional(c) for i, c in enumerate(cells))
+          assert data['cells_3d'] == count_3d
 
           print(
               f"IRIDE VALID: {len(cells)} cells; "
