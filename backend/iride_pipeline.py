@@ -45,6 +45,13 @@ THRESHOLD = 25.0
 MIN_PIXELS = 8
 MAX_CELLS = 40
 MAX_3D_CELLS = 30
+MAX_LAZIO_EXTRA = 8
+
+def lazio_cell(cell):
+    points = [[cell['lat'], cell['lon']]] + cell.get('perimeter', [])
+    return (min(p[0] for p in points) <= 43.3 and max(p[0] for p in points) >= 40.5
+            and min(p[1] for p in points) <= 15 and max(p[1] for p in points) >= 10.5)
+
 MATRIX_SIDE = 72
 MATRIX_FLOOR = 8.0
 CONTEXT_FACTOR = 2.4
@@ -515,7 +522,9 @@ def detect(radar, grid, inverse, origin):
         return intensity + area_score + structure_score
 
     cells.sort(key=operational_score, reverse=True)
-    return cells[:MAX_CELLS]
+    primary = cells[:MAX_CELLS]
+    extra = [c for c in cells[MAX_CELLS:] if lazio_cell(c)][:MAX_LAZIO_EXTRA]
+    return primary + extra
 
 
 def read_history():
@@ -1054,9 +1063,9 @@ def main():
         cells, history = track_cells(cells, product_time, history)
 
         for index, cell in enumerate(cells):
-            cell["3d_available"] = index < MAX_3D_CELLS
+            cell["3d_available"] = index < MAX_3D_CELLS or lazio_cell(cell)
             cell["3d_rank"] = (
-                index + 1 if index < MAX_3D_CELLS else None
+                index + 1 if cell["3d_available"] else None
             )
 
         payload = {
@@ -1075,8 +1084,10 @@ def main():
             "processing": {
                 "threshold_dbz": THRESHOLD,
                 "minimum_cell_pixels": MIN_PIXELS,
-                "maximum_detected_cells": MAX_CELLS,
-                "maximum_3d_cells": MAX_3D_CELLS,
+                "maximum_detected_cells": MAX_CELLS + MAX_LAZIO_EXTRA,
+                "regional_extra_limit": MAX_LAZIO_EXTRA,
+                "maximum_3d_cells": MAX_CELLS + MAX_LAZIO_EXTRA,
+                "primary_3d_limit": MAX_3D_CELLS,
                 "morphology": (
                     "2D DBZH morphology only; "
                     "mesoscale classes are not confirmed"
@@ -1108,7 +1119,7 @@ def main():
             "timestamp": payload["timestamp"],
             "source": source_id,
             "cell_count": len(cells),
-            "cells_3d": min(len(cells), MAX_3D_CELLS),
+            "cells_3d": sum(bool(c.get("3d_available")) for c in cells),
             "elapsed_seconds": round(
                 (now() - started).total_seconds(), 1
             )
