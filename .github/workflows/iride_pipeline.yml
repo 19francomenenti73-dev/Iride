@@ -214,7 +214,7 @@ jobs:
                   assert real[1] == future[0]
 
           assert count_3d == sum(i < 30 or regional(c) for i, c in enumerate(cells))
-          assert data['cells_3d'] == count_3d
+          assert status['cells_3d'] == count_3d
 
           print(
               f"IRIDE VALID: {len(cells)} cells; "
