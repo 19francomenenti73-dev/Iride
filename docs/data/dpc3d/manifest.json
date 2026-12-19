@@ -1,1 +1,1 @@
-{"status":"ok","cells":{},"base_timestamp":"2026-12-19T14:35:00Z","timestamp":"2026-12-19T14:35:00+00:00","license":"CC-BY-SA-4.0","source":"Radar-DPC","temporal_offset_seconds":0}
+{"status":"ok","cells":{"IRIDE-20261219T1425-008":"1797693600000_IRIDE-20261219T1425-008.json","IRIDE-20261219T1505-035":"1797693600000_IRIDE-20261219T1505-035.json"},"base_timestamp":"2026-12-19T15:25:00Z","timestamp":"2026-12-19T15:20:00+00:00","license":"CC-BY-SA-4.0","source":"Radar-DPC","temporal_offset_seconds":300}
