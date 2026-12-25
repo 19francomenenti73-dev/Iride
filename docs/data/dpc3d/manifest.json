@@ -1,1 +1,1 @@
-{"status":"ok","cells":{"IRIDE-20261225T0825-039":"1798192200000_IRIDE-20261225T0825-039.json","IRIDE-20261225T0700-012":"1798192200000_IRIDE-20261225T0700-012.json","IRIDE-20261225T0945-030":"1798192200000_IRIDE-20261225T0945-030.json"},"base_timestamp":"2026-12-25T09:55:00Z","timestamp":"2026-12-25T09:50:00+00:00","license":"CC-BY-SA-4.0","source":"Radar-DPC","temporal_offset_seconds":300}
+{"status":"unavailable","cells":{},"reason":"CAPPI oltre 10 minuti dal radar 2D"}
